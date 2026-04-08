@@ -1,0 +1,157 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 220 25% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 25% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 10%;
+
+    --primary: 205 85% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 20% 95%;
+    --secondary-foreground: 220 25% 15%;
+
+    --muted: 210 15% 93%;
+    --muted-foreground: 215 12% 50%;
+
+    --accent: 205 85% 45%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 20% 88%;
+    --input: 214 20% 88%;
+    --ring: 205 85% 45%;
+
+    --radius: 0.75rem;
+
+    --calendar-accent: 205 85% 45%;
+    --calendar-accent-light: 205 85% 92%;
+    --calendar-weekend: 0 72% 55%;
+    --calendar-today: 150 60% 45%;
+    --calendar-range: 205 85% 95%;
+    --calendar-shadow: 220 25% 10%;
+    --calendar-paper: 40 30% 97%;
+    --calendar-spine: 220 10% 75%;
+    --calendar-note-bg: 48 80% 95%;
+    --calendar-note-line: 48 40% 82%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222 30% 8%;
+    --foreground: 210 30% 95%;
+    --card: 222 25% 12%;
+    --card-foreground: 210 30% 95%;
+    --popover: 222 25% 12%;
+    --popover-foreground: 210 30% 95%;
+    --primary: 205 80% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217 25% 18%;
+    --secondary-foreground: 210 30% 95%;
+    --muted: 217 25% 18%;
+    --muted-foreground: 215 15% 60%;
+    --accent: 205 80% 55%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 25% 20%;
+    --input: 217 25% 20%;
+    --ring: 205 80% 55%;
+    --calendar-accent: 205 80% 55%;
+    --calendar-accent-light: 205 60% 20%;
+    --calendar-weekend: 0 65% 55%;
+    --calendar-today: 150 50% 40%;
+    --calendar-range: 205 50% 15%;
+    --calendar-paper: 222 20% 14%;
+    --calendar-spine: 220 10% 35%;
+    --calendar-note-bg: 45 30% 15%;
+    --calendar-note-line: 45 20% 25%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: 'Playfair Display', serif;
+  }
+  .calendar-shadow {
+    box-shadow: 0 20px 60px -15px hsl(var(--calendar-shadow) / 0.15),
+                0 8px 20px -8px hsl(var(--calendar-shadow) / 0.1);
+  }
+  .calendar-spine-shadow {
+    box-shadow: inset 0 2px 4px hsl(var(--calendar-shadow) / 0.1);
+  }
+  .note-line {
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 27px,
+      hsl(var(--calendar-note-line)) 27px,
+      hsl(var(--calendar-note-line)) 28px
+    );
+  }
+}
+
+@keyframes page-flip {
+  0% { transform: perspective(1200px) rotateX(0deg); opacity: 1; }
+  50% { transform: perspective(1200px) rotateX(-90deg); opacity: 0.5; }
+  100% { transform: perspective(1200px) rotateX(0deg); opacity: 1; }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.animate-page-flip {
+  animation: page-flip 0.6s ease-in-out;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.4s ease-out;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
