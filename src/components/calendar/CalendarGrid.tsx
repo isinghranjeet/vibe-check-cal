@@ -51,7 +51,7 @@ const DayCell = React.memo(React.forwardRef<HTMLButtonElement, DayCellProps>(({
       aria-label={`${day.dayOfMonth}${day.holidayName ? ` - ${day.holidayName}` : ""}`}
       aria-selected={isStart || isEnd || inRange}
       className={cn(
-        "relative aspect-square flex flex-col items-center justify-center rounded-lg text-sm font-medium transition-all duration-150 outline-none",
+        "relative flex flex-col items-center justify-center rounded-lg text-sm font-medium transition-all duration-200 outline-none group/cell min-h-[3.5rem] p-1",
         "hover:scale-105 hover:z-10",
         !day.isCurrentMonth && "opacity-25 cursor-default hover:scale-100",
         day.isCurrentMonth && "cursor-pointer",
@@ -63,16 +63,24 @@ const DayCell = React.memo(React.forwardRef<HTMLButtonElement, DayCellProps>(({
         isStart && isEnd && "rounded-lg",
         isSingleSelect && "bg-calendar-accent text-primary-foreground animate-pulse-soft rounded-lg",
         isFocused && "ring-2 ring-ring ring-offset-1",
+        day.isFestival && day.isCurrentMonth && !isStart && !isEnd && !isSingleSelect && "animate-glow-pulse bg-calendar-festival-light",
       )}
     >
-      <span className="relative z-10">{day.dayOfMonth}</span>
+      <span className="relative z-10 leading-tight">{day.dayOfMonth}</span>
+      {day.isFestival && day.isCurrentMonth && (
+        <span className="text-[7px] leading-tight font-semibold text-calendar-festival truncate max-w-full px-0.5 z-10 mt-0.5">
+          {day.festivalEmoji} {day.holidayName && day.holidayName.length > 8 ? day.holidayName.slice(0, 7) + "…" : day.holidayName}
+        </span>
+      )}
+      {day.isHoliday && !day.isFestival && day.isCurrentMonth && (
+        <span className="text-[7px] leading-tight font-medium text-calendar-weekend truncate max-w-full px-0.5 z-10 mt-0.5">
+          {day.holidayName && day.holidayName.length > 8 ? day.holidayName.slice(0, 7) + "…" : day.holidayName}
+        </span>
+      )}
       {heatIntensity > 0 && !inRange && !isStart && !isEnd && !isSingleSelect && (
         <span className="absolute inset-1 rounded-md bg-calendar-accent transition-opacity" style={{ opacity: heatIntensity }} />
       )}
-      {hasNote && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-calendar-accent z-10" />}
-      {day.isHoliday && day.isCurrentMonth && (
-        <span className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-calendar-weekend z-10" />
-      )}
+      {hasNote && <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-calendar-accent z-10" />}
     </button>
   );
 
@@ -80,7 +88,10 @@ const DayCell = React.memo(React.forwardRef<HTMLButtonElement, DayCellProps>(({
     return (
       <Tooltip>
         <TooltipTrigger asChild>{cell}</TooltipTrigger>
-        <TooltipContent side="top" className="text-xs">{day.holidayName}</TooltipContent>
+        <TooltipContent side="top" className="text-xs flex items-center gap-1.5">
+          {day.festivalEmoji && <span>{day.festivalEmoji}</span>}
+          {day.holidayName}
+        </TooltipContent>
       </Tooltip>
     );
   }
@@ -195,5 +206,4 @@ const CalendarGrid = React.memo(({
 });
 
 CalendarGrid.displayName = "CalendarGrid";
-
 export default CalendarGrid;

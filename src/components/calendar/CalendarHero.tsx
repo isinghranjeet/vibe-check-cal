@@ -100,5 +100,4 @@ const CalendarHero = React.memo(({ currentDate, onPrev, onNext, isFlipping, onTo
 });
 
 CalendarHero.displayName = "CalendarHero";
-
 export default CalendarHero;

@@ -31,28 +31,19 @@ const MiniHeatMap = React.memo(({ currentDate, notes, onDayClick }: MiniHeatMapP
 
   return (
     <div className="px-4 lg:px-6 pb-2">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">
-        Note Activity
-      </p>
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Note Activity</p>
       <div className="flex gap-[2px] flex-wrap">
         {days.map(({ date, count, key }) => {
           const intensity = count / maxCount;
           return (
             <Tooltip key={key}>
               <TooltipTrigger asChild>
-                <button
-                  onClick={() => onDayClick(date)}
-                  className={cn(
-                    "h-3 w-3 rounded-[2px] border border-border/50 transition-all hover:scale-125",
-                    count === 0 && "bg-muted"
-                  )}
+                <button onClick={() => onDayClick(date)}
+                  className={cn("h-3 w-3 rounded-[2px] border border-border/50 transition-all hover:scale-125", count === 0 && "bg-muted")}
                   style={count > 0 ? { backgroundColor: `hsl(205, 85%, ${65 - intensity * 30}%)` } : undefined}
-                  aria-label={`${format(date, "MMM d")}: ${count} notes`}
-                />
+                  aria-label={`${format(date, "MMM d")}: ${count} notes`} />
               </TooltipTrigger>
-              <TooltipContent side="top" className="text-xs">
-                {format(date, "MMM d")}: {count} note{count !== 1 ? "s" : ""}
-              </TooltipContent>
+              <TooltipContent side="top" className="text-xs">{format(date, "MMM d")}: {count} note{count !== 1 ? "s" : ""}</TooltipContent>
             </Tooltip>
           );
         })}
@@ -60,13 +51,8 @@ const MiniHeatMap = React.memo(({ currentDate, notes, onDayClick }: MiniHeatMapP
       <div className="flex items-center gap-1 mt-1">
         <span className="text-[9px] text-muted-foreground">Less</span>
         {HEAT_LEGEND.map((level) => (
-          <span
-            key={level}
-            className="h-2 w-2 rounded-[1px]"
-            style={{
-              backgroundColor: level === 0 ? "hsl(var(--muted))" : `hsl(205, 85%, ${65 - level * 30}%)`,
-            }}
-          />
+          <span key={level} className="h-2 w-2 rounded-[1px]"
+            style={{ backgroundColor: level === 0 ? "hsl(var(--muted))" : `hsl(205, 85%, ${65 - level * 30}%)` }} />
         ))}
         <span className="text-[9px] text-muted-foreground">More</span>
       </div>
@@ -75,5 +61,4 @@ const MiniHeatMap = React.memo(({ currentDate, notes, onDayClick }: MiniHeatMapP
 });
 
 MiniHeatMap.displayName = "MiniHeatMap";
-
 export default MiniHeatMap;

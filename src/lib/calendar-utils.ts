@@ -1,6 +1,5 @@
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, format, isSameMonth, isSameDay, isWithinInterval, isWeekend, addMonths, subMonths, differenceInDays } from "date-fns";
 
-// ─── Types ───────────────────────────────────────────────────────────
 export interface CalendarDay {
   date: Date;
   dayOfMonth: number;
@@ -8,7 +7,9 @@ export interface CalendarDay {
   isToday: boolean;
   isWeekend: boolean;
   isHoliday: boolean;
+  isFestival: boolean;
   holidayName?: string;
+  festivalEmoji?: string;
   dateKey: string;
 }
 
@@ -25,19 +26,19 @@ export interface Note {
   createdAt: number;
 }
 
-// ─── Constants ───────────────────────────────────────────────────────
-const HOLIDAYS: Readonly<Record<string, string>> = Object.freeze({
-  "01-01": "New Year's Day",
-  "01-26": "Republic Day",
-  "02-14": "Valentine's Day",
-  "03-17": "St. Patrick's Day",
-  "05-01": "May Day",
-  "07-04": "Independence Day",
-  "08-15": "Independence Day (IN)",
-  "10-31": "Halloween",
-  "11-11": "Veterans Day",
-  "12-25": "Christmas Day",
-  "12-31": "New Year's Eve",
+const HOLIDAYS: Readonly<Record<string, { name: string; emoji: string; festival?: boolean }>> = Object.freeze({
+  "01-14": { name: "Makar Sankranti", emoji: "🪁", festival: true },
+  "01-26": { name: "Republic Day", emoji: "🇮🇳", festival: true },
+  "03-25": { name: "Holi", emoji: "🎨", festival: true },
+  "04-14": { name: "Baisakhi", emoji: "🌾", festival: true },
+  "08-15": { name: "Independence Day", emoji: "🇮🇳", festival: true },
+  "08-26": { name: "Janmashtami", emoji: "🦚", festival: true },
+  "09-07": { name: "Ganesh Chaturthi", emoji: "🐘", festival: true },
+  "10-02": { name: "Gandhi Jayanti", emoji: "🕊️", festival: true },
+  "10-12": { name: "Dussehra", emoji: "🏹", festival: true },
+  "11-01": { name: "Diwali", emoji: "🪔", festival: true },
+  "11-15": { name: "Guru Nanak Jayanti", emoji: "🙏", festival: true },
+  "03-23": { name: "Shaheed Bhagat Singh Jayanti", emoji: "🪖", festival: true },
 });
 
 export const NOTE_COLORS: readonly string[] = [
@@ -50,9 +51,9 @@ export const NOTE_COLORS: readonly string[] = [
 
 export const MONTH_THEMES = Object.freeze({
   0:  { gradient: "from-blue-900 to-slate-700", emoji: "❄️" },
-  1:  { gradient: "from-pink-600 to-rose-400", emoji: "💕" },
+  1:  { gradient: "from-pink-600 to-rose-400", emoji: "🌸" },
   2:  { gradient: "from-green-600 to-emerald-400", emoji: "🌱" },
-  3:  { gradient: "from-yellow-400 to-green-400", emoji: "🌸" },
+  3:  { gradient: "from-yellow-400 to-green-400", emoji: "🌼" },
   4:  { gradient: "from-green-500 to-teal-400", emoji: "🌿" },
   5:  { gradient: "from-orange-400 to-yellow-300", emoji: "☀️" },
   6:  { gradient: "from-blue-500 to-cyan-300", emoji: "🏖️" },
@@ -65,7 +66,6 @@ export const MONTH_THEMES = Object.freeze({
 
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
-// ─── Helpers ─────────────────────────────────────────────────────────
 export function getDateKey(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -79,7 +79,6 @@ function getMMDD(date: Date): string {
   return `${m}-${d}`;
 }
 
-// ─── Core logic ──────────────────────────────────────────────────────
 export function getCalendarDays(date: Date): CalendarDay[] {
   const monthStart = startOfMonth(date);
   const monthEnd = endOfMonth(date);
@@ -91,6 +90,7 @@ export function getCalendarDays(date: Date): CalendarDay[] {
   return eachDayOfInterval({ start: calStart, end: calEnd }).map((day) => {
     const mmdd = getMMDD(day);
     const dateKey = getDateKey(day);
+    const holiday = HOLIDAYS[mmdd];
     return {
       date: day,
       dayOfMonth: day.getDate(),
@@ -98,10 +98,28 @@ export function getCalendarDays(date: Date): CalendarDay[] {
       isCurrentMonth: isSameMonth(day, date),
       isToday: dateKey === todayKey,
       isWeekend: isWeekend(day),
-      isHoliday: mmdd in HOLIDAYS,
-      holidayName: HOLIDAYS[mmdd],
+      isHoliday: !!holiday,
+      isFestival: !!holiday?.festival,
+      holidayName: holiday?.name,
+      festivalEmoji: holiday?.emoji,
     };
   });
+}
+
+export function getFestivalsForMonth(date: Date): Array<{ date: Date; name: string; emoji: string }> {
+  const monthStart = startOfMonth(date);
+  const monthEnd = endOfMonth(date);
+  const festivals: Array<{ date: Date; name: string; emoji: string }> = [];
+  
+  const allDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
+  for (const day of allDays) {
+    const mmdd = getMMDD(day);
+    const holiday = HOLIDAYS[mmdd];
+    if (holiday?.festival) {
+      festivals.push({ date: day, name: holiday.name, emoji: holiday.emoji });
+    }
+  }
+  return festivals;
 }
 
 export function getNormalizedRange(range: DateRange): [Date, Date] | null {
@@ -133,7 +151,6 @@ export function getRangeDayCount(range: DateRange): number {
   return differenceInDays(normalized[1], normalized[0]) + 1;
 }
 
-// ─── Notes persistence (debounced) ───────────────────────────────────
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function loadNotes(): Record<string, Note[]> {
@@ -150,55 +167,6 @@ export function saveNotes(notes: Record<string, Note[]>) {
   saveTimer = setTimeout(() => {
     localStorage.setItem("calendar-notes", JSON.stringify(notes));
   }, 300);
-}
-
-// ─── ICS export ──────────────────────────────────────────────────────
-export function exportToICS(range: DateRange, notes: Record<string, Note[]>): string {
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//WallCalendar//EN",
-    "CALSCALE:GREGORIAN",
-  ];
-
-  const normalized = getNormalizedRange(range);
-  if (normalized) {
-    const [s, e] = normalized;
-    const startStr = format(s, "yyyyMMdd");
-    const endStr = format(e, "yyyyMMdd");
-    const rangeNotes: string[] = [];
-    const current = new Date(s);
-    while (current <= e) {
-      const key = getDateKey(current);
-      notes[key]?.forEach((n) => rangeNotes.push(`[${format(current, "MMM d")}] ${n.text}`));
-      current.setDate(current.getDate() + 1);
-    }
-    lines.push(
-      "BEGIN:VEVENT",
-      `DTSTART;VALUE=DATE:${startStr}`,
-      `DTEND;VALUE=DATE:${endStr}`,
-      `SUMMARY:Calendar Range (${format(s, "MMM d")} - ${format(e, "MMM d")})`,
-      `DESCRIPTION:${rangeNotes.join("\\n") || "No notes"}`,
-      `UID:${crypto.randomUUID()}@wallcalendar`,
-      `DTSTAMP:${format(new Date(), "yyyyMMdd'T'HHmmss'Z'")}`,
-      "END:VEVENT"
-    );
-  }
-
-  lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
-}
-
-export function downloadICS(content: string) {
-  const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "calendar-export.ics";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
 }
 
 export { addMonths, subMonths, format, isSameDay, differenceInDays };

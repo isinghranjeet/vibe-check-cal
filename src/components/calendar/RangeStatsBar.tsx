@@ -37,10 +37,8 @@ const RangeStatsBar = React.memo(({ range, notes, isSelectingEnd }: RangeStatsBa
         }
       }
     }
-
     return { rangeLabel: label, notesInRange: noteCount, weekends: weekendCount };
   }, [range, notes]);
-
 
   return (
     <div className="flex items-center justify-between px-4 lg:px-6 pt-4 lg:pt-6">
@@ -50,24 +48,20 @@ const RangeStatsBar = React.memo(({ range, notes, isSelectingEnd }: RangeStatsBa
           {isSelectingEnd ? "Click end date" : "Click start date"}
         </span>
       </div>
-
       <div className="flex items-center gap-2 flex-wrap justify-end">
         {rangeLabel && (
-          <span className="flex items-center gap-1.5 rounded-full bg-calendar-accent-light px-3 py-1 text-xs font-medium text-calendar-accent">
-            <Calendar className="h-3 w-3" />
-            {rangeLabel}
+          <span className="flex items-center gap-1.5 rounded-full bg-calendar-accent-light px-3 py-1 text-xs font-medium text-calendar-accent animate-slide-in-right">
+            <Calendar className="h-3 w-3" />{rangeLabel}
           </span>
         )}
         {hasRange && (
           <>
             <span className="hidden sm:flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
-              <Hash className="h-3 w-3" />
-              {dayCount} day{dayCount !== 1 ? "s" : ""} · {weekends} weekend{weekends !== 1 ? "s" : ""}
+              <Hash className="h-3 w-3" />{dayCount} day{dayCount !== 1 ? "s" : ""} · {weekends} weekend{weekends !== 1 ? "s" : ""}
             </span>
             {notesInRange > 0 && (
               <span className="hidden sm:flex items-center gap-1 rounded-full bg-calendar-note-bg px-2.5 py-1 text-xs font-medium text-foreground">
-                <FileText className="h-3 w-3" />
-                {notesInRange} note{notesInRange !== 1 ? "s" : ""}
+                <FileText className="h-3 w-3" />{notesInRange} note{notesInRange !== 1 ? "s" : ""}
               </span>
             )}
           </>
@@ -78,5 +72,4 @@ const RangeStatsBar = React.memo(({ range, notes, isSelectingEnd }: RangeStatsBa
 });
 
 RangeStatsBar.displayName = "RangeStatsBar";
-
 export default RangeStatsBar;
