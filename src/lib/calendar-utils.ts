@@ -26,19 +26,35 @@ export interface Note {
   createdAt: number;
 }
 
+// Extended festivals & holidays
 const HOLIDAYS: Readonly<Record<string, { name: string; emoji: string; festival?: boolean }>> = Object.freeze({
+  "01-01": { name: "New Year's Day", emoji: "🎆", festival: true },
   "01-14": { name: "Makar Sankranti", emoji: "🪁", festival: true },
   "01-26": { name: "Republic Day", emoji: "🇮🇳", festival: true },
+  "02-14": { name: "Valentine's Day", emoji: "💕", festival: true },
+  "03-08": { name: "Int'l Women's Day", emoji: "👩", festival: false },
+  "03-17": { name: "St. Patrick's Day", emoji: "☘️", festival: true },
   "03-25": { name: "Holi", emoji: "🎨", festival: true },
+  "03-29": { name: "Good Friday", emoji: "✝️", festival: false },
+  "03-31": { name: "Easter", emoji: "🐣", festival: true },
   "04-14": { name: "Baisakhi", emoji: "🌾", festival: true },
-  "08-15": { name: "Independence Day", emoji: "🇮🇳", festival: true },
+  "05-01": { name: "May Day", emoji: "✊", festival: false },
+  "05-12": { name: "Mother's Day", emoji: "💐", festival: true },
+  "06-15": { name: "Father's Day", emoji: "👔", festival: true },
+  "06-21": { name: "Yoga Day", emoji: "🧘", festival: false },
+  "07-04": { name: "Independence Day (US)", emoji: "🇺🇸", festival: true },
+  "08-15": { name: "Independence Day (IN)", emoji: "🇮🇳", festival: true },
   "08-26": { name: "Janmashtami", emoji: "🦚", festival: true },
   "09-07": { name: "Ganesh Chaturthi", emoji: "🐘", festival: true },
   "10-02": { name: "Gandhi Jayanti", emoji: "🕊️", festival: true },
   "10-12": { name: "Dussehra", emoji: "🏹", festival: true },
+  "10-31": { name: "Halloween", emoji: "🎃", festival: true },
   "11-01": { name: "Diwali", emoji: "🪔", festival: true },
+  "11-11": { name: "Veterans Day", emoji: "🎖️", festival: false },
   "11-15": { name: "Guru Nanak Jayanti", emoji: "🙏", festival: true },
-  "03-23": { name: "Shaheed Bhagat Singh Jayanti", emoji: "🪖", festival: true },
+  "11-28": { name: "Thanksgiving", emoji: "🦃", festival: true },
+  "12-25": { name: "Christmas", emoji: "🎄", festival: true },
+  "12-31": { name: "New Year's Eve", emoji: "🎉", festival: true },
 });
 
 export const NOTE_COLORS: readonly string[] = [
@@ -51,9 +67,9 @@ export const NOTE_COLORS: readonly string[] = [
 
 export const MONTH_THEMES = Object.freeze({
   0:  { gradient: "from-blue-900 to-slate-700", emoji: "❄️" },
-  1:  { gradient: "from-pink-600 to-rose-400", emoji: "🌸" },
+  1:  { gradient: "from-pink-600 to-rose-400", emoji: "💕" },
   2:  { gradient: "from-green-600 to-emerald-400", emoji: "🌱" },
-  3:  { gradient: "from-yellow-400 to-green-400", emoji: "🌼" },
+  3:  { gradient: "from-yellow-400 to-green-400", emoji: "🌸" },
   4:  { gradient: "from-green-500 to-teal-400", emoji: "🌿" },
   5:  { gradient: "from-orange-400 to-yellow-300", emoji: "☀️" },
   6:  { gradient: "from-blue-500 to-cyan-300", emoji: "🏖️" },
@@ -115,11 +131,21 @@ export function getFestivalsForMonth(date: Date): Array<{ date: Date; name: stri
   for (const day of allDays) {
     const mmdd = getMMDD(day);
     const holiday = HOLIDAYS[mmdd];
-    if (holiday?.festival) {
+    if (holiday) {
       festivals.push({ date: day, name: holiday.name, emoji: holiday.emoji });
     }
   }
   return festivals;
+}
+
+export function getAllHolidays(year: number): Array<{ date: Date; name: string; emoji: string }> {
+  const holidays: Array<{ date: Date; name: string; emoji: string }> = [];
+  for (const [mmdd, holiday] of Object.entries(HOLIDAYS)) {
+    const [m, d] = mmdd.split("-").map(Number);
+    holidays.push({ date: new Date(year, m - 1, d), name: holiday.name, emoji: holiday.emoji });
+  }
+  holidays.sort((a, b) => a.date.getTime() - b.date.getTime());
+  return holidays;
 }
 
 export function getNormalizedRange(range: DateRange): [Date, Date] | null {

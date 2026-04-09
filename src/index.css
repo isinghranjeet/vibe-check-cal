@@ -170,6 +170,16 @@
   to { opacity: 1; transform: translateX(0); }
 }
 
+@keyframes festival-overlay-in {
+  from { opacity: 0; transform: scale(1.1); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes festival-overlay-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}
+
 .animate-page-flip {
   animation: page-flip 0.6s ease-in-out;
 }
@@ -198,4 +208,12 @@
 
 .animate-slide-in-right {
   animation: slide-in-right 0.3s ease-out;
+}
+
+.animate-festival-overlay-in {
+  animation: festival-overlay-in 0.5s ease-out forwards;
+}
+
+.animate-festival-overlay-out {
+  animation: festival-overlay-out 0.3s ease-in forwards;
 }

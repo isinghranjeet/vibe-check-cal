@@ -21,6 +21,7 @@ const WallCalendar = () => {
   const [isFlipping, setIsFlipping] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(0);
   const [showNotes, setShowNotes] = useState(false);
+  const [selectedFestival, setSelectedFestival] = useState<string | null>(null);
 
   const days = useMemo(() => getCalendarDays(currentDate), [currentDate]);
 
@@ -40,6 +41,7 @@ const WallCalendar = () => {
 
   const navigateMonth = useCallback((dir: 1 | -1) => {
     setIsFlipping(true);
+    setSelectedFestival(null);
     setTimeout(() => {
       setCurrentDate((d) => (dir === 1 ? addMonths(d, 1) : subMonths(d, 1)));
       setIsFlipping(false);
@@ -48,16 +50,22 @@ const WallCalendar = () => {
 
   const goToToday = useCallback(() => {
     setIsFlipping(true);
+    setSelectedFestival(null);
     setTimeout(() => { setCurrentDate(new Date()); setIsFlipping(false); }, 300);
   }, []);
 
   const handleDayClick = useCallback((date: Date) => {
     setShowNotes(true);
+    // Check if clicked day is a holiday/festival and trigger animation
+    const clickedDay = days.find(d => isSameDay(d.date, date));
+    if (clickedDay?.isHoliday && clickedDay.holidayName) {
+      setSelectedFestival(clickedDay.holidayName);
+    }
     setIsSelectingEnd((prev) => {
       if (!prev) { setRange({ start: date, end: null }); return true; }
       else { setRange((r) => ({ ...r, end: date })); return false; }
     });
-  }, []);
+  }, [days]);
 
   const handleDayHover = useCallback((date: Date) => {
     setIsSelectingEnd((selecting) => {
@@ -95,6 +103,14 @@ const WallCalendar = () => {
     setRange({ start: date, end: date }); setIsSelectingEnd(false);
   }, []);
 
+  const handleFestivalClick = useCallback((festivalName: string) => {
+    setSelectedFestival(festivalName);
+  }, []);
+
+  const handleCloseFestival = useCallback(() => {
+    setSelectedFestival(null);
+  }, []);
+
   const handlePrev = useCallback(() => navigateMonth(-1), [navigateMonth]);
   const handleNext = useCallback(() => navigateMonth(1), [navigateMonth]);
 
@@ -103,13 +119,21 @@ const WallCalendar = () => {
       <div className="w-full max-w-6xl mx-auto p-4 lg:p-8">
         <div className="bg-calendar-paper rounded-xl calendar-shadow overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr]">
-            <CalendarHero currentDate={currentDate} onPrev={handlePrev} onNext={handleNext} isFlipping={isFlipping} onToday={goToToday} />
+            <CalendarHero
+              currentDate={currentDate}
+              onPrev={handlePrev}
+              onNext={handleNext}
+              isFlipping={isFlipping}
+              onToday={goToToday}
+              selectedFestival={selectedFestival}
+              onCloseFestival={handleCloseFestival}
+            />
             <div className="flex flex-col">
               <RangeStatsBar range={range} notes={notes} isSelectingEnd={isSelectingEnd} />
               <CalendarGrid days={days} range={range} onDayClick={handleDayClick} onDayHover={handleDayHover}
                 onDragSelect={handleDragSelect} noteDates={noteDates} focusedIndex={focusedIndex}
                 onFocusedIndexChange={setFocusedIndex} noteCountMap={noteCountMap} />
-              <FestivalPanel currentDate={currentDate} />
+              <FestivalPanel currentDate={currentDate} onFestivalClick={handleFestivalClick} />
               <MiniHeatMap currentDate={currentDate} notes={notes} onDayClick={handleHeatMapClick} />
             </div>
           </div>

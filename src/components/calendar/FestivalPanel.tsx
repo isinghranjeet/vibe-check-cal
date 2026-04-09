@@ -1,15 +1,18 @@
-import React, { useMemo } from "react";
-import { getFestivalsForMonth, format } from "@/lib/calendar-utils";
-import { PartyPopper } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { getFestivalsForMonth, getAllHolidays, format } from "@/lib/calendar-utils";
+import { PartyPopper, ChevronDown, ChevronUp } from "lucide-react";
 
 interface FestivalPanelProps {
   currentDate: Date;
+  onFestivalClick?: (festivalName: string) => void;
 }
 
-const FestivalPanel = React.memo(({ currentDate }: FestivalPanelProps) => {
-  const festivals = useMemo(() => getFestivalsForMonth(currentDate), [currentDate]);
+const FestivalPanel = React.memo(({ currentDate, onFestivalClick }: FestivalPanelProps) => {
+  const [showAll, setShowAll] = useState(false);
+  const monthFestivals = useMemo(() => getFestivalsForMonth(currentDate), [currentDate]);
+  const allHolidays = useMemo(() => getAllHolidays(currentDate.getFullYear()), [currentDate]);
 
-  if (festivals.length === 0) return null;
+  const displayList = showAll ? allHolidays : monthFestivals;
 
   return (
     <div className="px-4 lg:px-6 pb-4">
@@ -17,22 +20,34 @@ const FestivalPanel = React.memo(({ currentDate }: FestivalPanelProps) => {
         <div className="flex items-center gap-2 mb-2">
           <PartyPopper className="h-4 w-4 text-calendar-festival" />
           <p className="text-xs font-semibold uppercase tracking-widest text-calendar-festival">
-            Festivals & Holidays
+            {showAll ? "All Festivals & Holidays" : "This Month"} — click to celebrate!
           </p>
+          <button
+            onClick={() => setShowAll(v => !v)}
+            className="ml-auto flex items-center gap-1 text-[10px] font-medium text-calendar-festival/80 hover:text-calendar-festival transition-colors"
+          >
+            {showAll ? "This month" : "Show all"}
+            {showAll ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          </button>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {festivals.map((f, i) => (
-            <div
-              key={i}
-              className="flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground shadow-sm animate-float-up border border-border/50 hover:scale-105 transition-transform cursor-default"
-              style={{ animationDelay: `${i * 80}ms` }}
-            >
-              <span className="text-sm">{f.emoji}</span>
-              <span>{f.name}</span>
-              <span className="text-muted-foreground">· {format(f.date, "d")}</span>
-            </div>
-          ))}
-        </div>
+        {displayList.length === 0 ? (
+          <p className="text-xs text-muted-foreground italic">No festivals this month.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2 max-h-[140px] overflow-y-auto">
+            {displayList.map((f, i) => (
+              <button
+                key={`${f.name}-${i}`}
+                onClick={() => onFestivalClick?.(f.name)}
+                className="flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground shadow-sm animate-float-up border border-border/50 hover:scale-110 hover:shadow-md hover:border-calendar-festival/40 transition-all duration-200 cursor-pointer active:scale-95"
+                style={{ animationDelay: `${i * 50}ms` }}
+              >
+                <span className="text-sm">{f.emoji}</span>
+                <span>{f.name}</span>
+                <span className="text-muted-foreground">· {format(f.date, showAll ? "MMM d" : "d")}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
